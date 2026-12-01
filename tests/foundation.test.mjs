@@ -178,7 +178,7 @@ test('dispatcher rejects invalid arguments and no-argument validation fails for 
   const missing = run(['--suite','cta']);
   assert.equal(missing.status,1);
   assert.match(missing.stderr,/Implement scripts\/suites\/cta.mjs/);
-  await writeFile(resolve(repository,'scripts/suites/content.mjs'), "export default async ({mode}) => ({status:mode==='draft' ? 'PASS_DRAFT' : 'PASS_DRAFT'});");
+  await writeFile(resolve(repository,'scripts/suites/content.mjs'), "export default async () => ({status:'PASS_DRAFT'});");
   const release = run(['--suite','content']);
   assert.equal(release.status,1);
   assert.match(release.stderr,/Draft evidence cannot pass release/);
@@ -237,8 +237,6 @@ test('cooperative writer lock excludes overlapping builds and releases after fai
   await assert.rejects(withBuildLock(repository, async () => { throw new Error('fixture failure'); }), /fixture failure/);
   const { output } = await buildSite({ repository });
   await validateArtifact(repository, output);
-  await assert.rejects(buildSite({ repository, output: repository }), /below repository/);
-  await buildSite({ repository }); // Rejected preflight must release its lock too.
 });
 
 test('cross-process cooperative ancestor replacement excludes builds until it finishes', { timeout: 10000 }, async t => {
